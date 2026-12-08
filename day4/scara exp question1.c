@@ -41,7 +41,6 @@ void fw_main(void)
 
     WRITE_REGISTER(GPIO_DIR, 0x07u);
 
-    /* Step down to HOME from initial position to measure initial height above ground. */
     while (steps_from_init_to_home < MAX_PROBE_STEPS && step_once(0))
     {
         steps_from_init_to_home++;
