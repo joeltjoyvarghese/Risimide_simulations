@@ -38,30 +38,22 @@ static int step_once(int toward_end)
 void fw_main(void)
 {
     int steps_from_init_to_home = 0;
-    int steps_from_home_to_end = 0;
 
     WRITE_REGISTER(GPIO_DIR, 0x07u);
 
-    
+    /* Step down to HOME from initial position to measure initial height above ground. */
     while (steps_from_init_to_home < MAX_PROBE_STEPS && step_once(0))
     {
         steps_from_init_to_home++;
     }
 
-    
-    while (steps_from_home_to_end < MAX_PROBE_STEPS && step_once(1))
-    {
-        steps_from_home_to_end++;
-    }
-
     {
         double initial_height_mm = steps_from_init_to_home * STEP_MM;
-        double total_travel_mm   = steps_from_home_to_end * STEP_MM;
+        double total_travel_mm   = MAX_TRAVEL_MM;
         double rem_upward_mm     = total_travel_mm - initial_height_mm;
         double after_5_down_init = initial_height_mm - (5.0 * STEP_MM);
         int steps_10mm_from_home = (int)(10.0 / STEP_MM);
         double after_5_down_end  = total_travel_mm - (5.0 * STEP_MM);
-        int pulses_home_to_end   = steps_from_home_to_end;
 
         if (after_5_down_init < 0.0)
         {
@@ -73,12 +65,11 @@ void fw_main(void)
             after_5_down_end = 0.0;
         }
 
-        printf("<t:i> <m:fw> Initial height above ground: %.2f mm\n", initial_height_mm);
-        printf("<t:i> <m:fw> Remaining upward travel from initial position: %.2f mm\n", rem_upward_mm);
-        printf("<t:i> <m:fw> Height after five steps down from initial position: %.2f mm\n", after_5_down_init);
+        printf("<t:i> <m:fw> Initial height above ground: %.1f mm\n", initial_height_mm);
+        printf("<t:i> <m:fw> Remaining upward travel from initial position: %.1f mm\n", rem_upward_mm);
+        printf("<t:i> <m:fw> Height after five steps down from initial position: %.1f mm\n", after_5_down_init);
         printf("<t:i> <m:fw> Steps to raise the pen 10 mm from home: %d\n", steps_10mm_from_home);
-        printf("<t:i> <m:fw> Height after five steps down from end: %.2f mm\n", after_5_down_end);
-        printf("<t:i> <m:fw> Step pulses required from home to end limit: %d\n", pulses_home_to_end);
+        printf("<t:i> <m:fw> Height after five steps down from end: %.1f mm\n", after_5_down_end);
     }
 
     while (1)
